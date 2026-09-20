@@ -1,87 +1,12 @@
-name: Push Generated Bucket and Deploy
+import { defineConfig } from './src/types';
 
-on:
-  push:
-  create:
-  repository_dispatch:
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      # Give the default GITHUB_TOKEN write permission to commit and push the
-      # added or changed files to the repository.
-      contents: write
-      deployments: write
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-      - name: Use pnpm
-        uses: pnpm/action-setup@v6
-      - name: Use Node 22.x
-        uses: actions/setup-node@v6
-        with:
-          node-version: 22.x
-          cache: pnpm
-      - name: Install dependencies
-        run: pnpm install
-      - name: Lint and Typecheck
-        run: pnpm run check && pnpm run check:types
-      - name: Generate Bucket and Output
-        run: pnpm run generate --repository=${{ github.repository }} --branch=${{ github.head_ref || github.ref_name }}
-      - name: Deploy to Cloudflare Workers
-        # Deploy to cloudflare workers if default branch and required secrets (CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN) exist
-        if: ${{ ((github.head_ref || github.ref_name) == github.event.repository.default_branch) && (env.CLOUDFLARE_ACCOUNT_ID != '') && (env.CLOUDFLARE_API_TOKEN != '') }}
-        run: |
-          pnpm run deploy
-      - name: Push Generated Bucket and Output
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          repository: .
-          commit_options: "--allow-empty"
-          commit_message: |
-            update: generate bucket and output
-            Triggered by ${{ github.sha }}
-          commit_user_name: "github-actions[bot]"
-          commit_user_email: "41898282+github-actions[bot]@users.noreply.github.com"
-          commit_author: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
-
-  purge:
-    name: Purge JsDelivr files
-    needs: [deploy]
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 2
-      - name: Install curl
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y curl
-      - name: Send purge requests to JsDelivr for changed bucket files
-        run: |
-          if git rev-parse HEAD^ >/dev/null 2>&1; then
-              changed_bucket_files=$(git diff --name-only HEAD^ HEAD -- bucket/)
-          else
-              changed_bucket_files=$(git ls-tree -r --name-only HEAD bucket/)
-          fi
-
-          if [ -z "$changed_bucket_files" ]; then
-            echo "No bucket files changed. Skipping purge."
-            exit 0
-          fi
-
-          for file in $changed_bucket_files; do
-            url="https://purge.jsdelivr.net/gh/${{ github.repository }}@${{ github.head_ref || github.ref_name }}/$file"
-            echo "Purging $url"
-            curl -sS "$url" &
-          done
-
-          wait
-          echo -e "\nAll purge requests for changed bucket files have been sent."
+export default defineConfig({
+  origin: "https://taleemwaly.blogspot.com",
+  name: "Nationalist Academy",
+  short_name: "NA Notes",
+  description: "Free Matric to Master notes, past papers, guess papers, and results for all Pakistani boards.",
+  theme_color: "#1e3c72",
+  background_color: "#ffffff",
+  display: "standalone",
+  orientation: "portrait",
+});
