@@ -3,9 +3,9 @@ import { defineConfig } from '@/types/config';
 export default defineConfig({
   manifest: {
     id: '/',
-    name: 'My Blog',
-    short_name: 'My Blog',
-    description: 'My blog description goes here...',
+    name: 'Nationalist Academy'',
+    short_name: 'Taleemwaly,
+    description: 'https://taleemwaly.blogspot.com/',
     dir: 'auto',
     lang: 'en-US',
     background_color: '#fff',
@@ -43,5 +43,5 @@ export default defineConfig({
   },
 
   // Please replace with your blog url if you are using CDN (JsDelivr)
-  origin: 'https://blogger-pwa.blogspot.com',
+  origin: "https://taleemwaly.blogspot.com",
 });
