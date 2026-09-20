@@ -3,13 +3,13 @@ import { defineConfig } from '@/types/config';
 export default defineConfig({
   manifest: {
     id: '/',
-    name: 'Nationalist Academy'',
-    short_name: 'Taleemwaly,
-    description: 'https://taleemwaly.blogspot.com/',
+    name: 'Nationalist Academy',
+    short_name: 'Taleemwaly',
+    description: 'Free Matric to Master notes, past papers, and guess papers for all Pakistani boards.',
     dir: 'auto',
     lang: 'en-US',
-    background_color: '#fff',
-    theme_color: '#fff',
+    background_color: '#ffffff',
+    theme_color: '#1e3c72',
     display: 'standalone',
     orientation: 'natural',
     scope: '/',
